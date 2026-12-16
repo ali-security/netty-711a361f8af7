@@ -95,6 +95,23 @@ public class RtspDecoderTest {
     }
 
     @Test
+    public void testRejectsTrailingNulInMethodName() {
+        byte[] data = ("PLAY\u0000 rtsp://172.20.184.218:554/stream RTSP/1.0\r\n"
+            + "CSeq: 1\r\n\r\n")
+            .getBytes(CharsetUtil.ISO_8859_1);
+
+        EmbeddedChannel ch = new EmbeddedChannel(new RtspDecoder());
+        ch.writeInbound(Unpooled.wrappedBuffer(data));
+
+        HttpObject res = ch.readInbound();
+        assertNotNull(res);
+        HttpRequest req = assertInstanceOf(HttpRequest.class, res);
+        assertFalse(req.decoderResult().isSuccess());
+
+        ch.finishAndReleaseAll();
+    }
+
+    @Test
     public void testRtspVersionsRejectsControlCharsAroundVersion() {
         assertRtspVersionRejected("\u0000RTSP/1.0");
         assertRtspVersionRejected("RTSP/1.0\u0000");
