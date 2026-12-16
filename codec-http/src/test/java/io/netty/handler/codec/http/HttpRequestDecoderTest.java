@@ -437,7 +437,7 @@ public class HttpRequestDecoderTest {
         DecoderResult decoderResult = req.decoderResult();
         assertTrue(decoderResult.isFailure(),
                 "Non-CRLF control bytes before the request-line must not be silently skipped");
-        assertThat(decoderResult.cause()).isInstanceOf(InvalidLineSeparatorException.class);
+        assertThat(decoderResult.cause(), instanceOf(InvalidLineSeparatorException.class));
 
         assertFalse(channel.finish());
     }
